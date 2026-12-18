@@ -203,6 +203,8 @@ function bindEvents() {
       alert("Data sudah di-reset.");
     }
   });
+  
+  document.getElementById("btn-hapus-transaksi").addEventListener("click", hapusSemuaTransaksi);
 
   document.getElementById("btn-tutup-modal").addEventListener("click", () => {
     document.getElementById("modal-struk").classList.add("hidden");
@@ -511,6 +513,14 @@ function renderRekap() {
           <td><button type="button" class="btn-small" data-trx-id="${t.id}">Struk</button></td>
         </tr>
       `).join("");
+}
+
+function hapusSemuaTransaksi() {
+  if (!confirm("Hapus semua riwayat transaksi? Daftar menu dan harga tetap aman.")) return;
+  transactions = [];
+  localStorage.setItem(KEY_TRX, JSON.stringify(transactions));
+  renderRekap();
+  alert("Riwayat transaksi sudah dihapus.");
 }
 
 function cetakUlang(id) {

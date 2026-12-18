@@ -18,7 +18,7 @@
     </div>
     <nav class="nav-tabs">
       <button class="tab-btn active" data-tab="kasir">Kasir</button>
-      <button class="tab-btn" data-tab="stok">Stok & Menu</button>
+      <button class="tab-btn" data-tab="stok">Menu</button>
       <button class="tab-btn" data-tab="rekap">Rekapan</button>
       <button class="tab-btn" data-tab="pengaturan">Pengaturan</button>
     </nav>
@@ -97,7 +97,7 @@
       </div>
     </section>
 
-    <!-- ================= TAB 2: STOK & MENU ================= -->
+    <!-- ================= TAB 2: MENU ================= -->
     <section id="tab-stok" class="tab-content">
       <div class="card form-card">
         <h2 id="form-menu-title">Tambah Menu Baru</h2>
@@ -121,10 +121,6 @@
               <label for="menu-harga">Harga (Rp)</label>
               <input type="number" id="menu-harga" min="0" placeholder="15000" required />
             </div>
-            <div>
-              <label for="menu-stok">Stok Awal</label>
-              <input type="number" id="menu-stok" min="0" placeholder="20" required />
-            </div>
           </div>
           <div class="form-actions">
             <button type="submit" class="btn-primary">Simpan Menu</button>
@@ -134,7 +130,7 @@
       </div>
 
       <div class="card">
-        <h2>Daftar Stok Real-Time</h2>
+        <h2>Daftar Menu</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -142,8 +138,6 @@
                 <th>Menu</th>
                 <th>Kategori</th>
                 <th>Harga</th>
-                <th>Stok Sisa</th>
-                <th>Ubah Stok Cepat</th>
                 <th>Aksi</th>
               </tr>
             </thead>

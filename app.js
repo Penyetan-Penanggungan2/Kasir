@@ -7,14 +7,14 @@ const ALLOWED_CHANNELS = ["Offline", "Pesanan", "GoFood", "GrabFood"];
 
 // Menu contoh awal
 const DEFAULT_MENU = [
-  { id: 1, nama: "Ayam Penyet", kategori: "Lauk", harga: 15000, stok: 25 },
-  { id: 2, nama: "Lele Penyet", kategori: "Lauk", harga: 13000, stok: 20 },
-  { id: 3, nama: "Tempe Tahu Penyet", kategori: "Lauk", harga: 10000, stok: 30 },
-  { id: 4, nama: "Paket Ayam + Nasi + Es Teh", kategori: "Paket", harga: 20000, stok: 15 },
-  { id: 5, nama: "Nasi Putih", kategori: "Tambahan", harga: 4000, stok: 40 },
-  { id: 6, nama: "Sambal Ekstra", kategori: "Tambahan", harga: 3000, stok: 35 },
-  { id: 7, nama: "Es Teh Manis", kategori: "Minuman", harga: 4000, stok: 50 },
-  { id: 8, nama: "Es Jeruk", kategori: "Minuman", harga: 5000, stok: 30 }
+  { id: 1, nama: "Ayam Penyet", kategori: "Lauk", harga: 15000 },
+  { id: 2, nama: "Lele Penyet", kategori: "Lauk", harga: 13000 },
+  { id: 3, nama: "Tempe Tahu Penyet", kategori: "Lauk", harga: 10000 },
+  { id: 4, nama: "Paket Ayam + Nasi + Es Teh", kategori: "Paket", harga: 20000 },
+  { id: 5, nama: "Nasi Putih", kategori: "Tambahan", harga: 4000 },
+  { id: 6, nama: "Sambal Ekstra", kategori: "Tambahan", harga: 3000 },
+  { id: 7, nama: "Es Teh Manis", kategori: "Minuman", harga: 4000 },
+  { id: 8, nama: "Es Jeruk", kategori: "Minuman", harga: 5000 }
 ];
 
 const DEFAULT_SETTINGS = {
@@ -34,7 +34,7 @@ function safeParse(key, fallback) {
 
 // State aplikasi
 let menus = Array.isArray(safeParse(KEY_MENU, null))
-  ? safeParse(KEY_MENU, DEFAULT_MENU)
+  ? safeParse(KEY_MENU, DEFAULT_MENU).map(({ stok, ...rest }) => rest)
   : DEFAULT_MENU.map((m) => ({ ...m }));
 let transactions = Array.isArray(safeParse(KEY_TRX, null))
   ? safeParse(KEY_TRX, [])
@@ -88,7 +88,7 @@ function init() {
   bindBackupRestoreEvents();
   renderMenuKasir();
   renderCart();
-  renderStokTable();
+  renderMenuTable();
   renderRekap();
 }
 
@@ -142,7 +142,6 @@ function bindEvents() {
     document.getElementById("input-bayar").value = "";
     document.getElementById("input-catatan").value = "";
     renderCart();
-    renderMenuKasir();
   });
 
   document.getElementById("btn-bayar").addEventListener("click", prosesTransaksi);
@@ -150,7 +149,6 @@ function bindEvents() {
   document.getElementById("form-menu").addEventListener("submit", simpanMenu);
   document.getElementById("btn-batal-edit").addEventListener("click", resetFormMenu);
 
-  // Delegasi klik cetak ulang struk agar aman dari karakter khusus di ID
   document.getElementById("rekap-trx-tbody").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-trx-id]");
     if (!btn) return;
@@ -200,7 +198,7 @@ function bindEvents() {
       saveData();
       renderMenuKasir();
       renderCart();
-      renderStokTable();
+      renderMenuTable();
       renderRekap();
       alert("Data sudah di-reset.");
     }
@@ -220,26 +218,12 @@ function renderMenuKasir() {
 
   grid.innerHTML = "";
   list.forEach((menu) => {
-    const qtyDiCart = cart.find((c) => c.id === menu.id)?.qty || 0;
-    const sisaReal = menu.stok - qtyDiCart;
-
-    let badgeClass = "stok-badge";
-    let badgeText = `Stok: ${sisaReal}`;
-    if (sisaReal <= 0) {
-      badgeClass += " habis";
-      badgeText = "Habis";
-    } else if (sisaReal <= 5) {
-      badgeClass += " menipis";
-    }
-
     const btn = document.createElement("button");
     btn.className = "menu-card";
-    btn.disabled = sisaReal <= 0;
     btn.innerHTML = `
       <span class="kat-badge">${menu.kategori}</span>
       <div class="menu-name">${menu.nama}</div>
       <div class="menu-price">${rupiah(menu.harga)}</div>
-      <span class="${badgeClass}">${badgeText}</span>
     `;
     btn.addEventListener("click", () => tambahKeCart(menu.id));
     grid.appendChild(btn);
@@ -251,13 +235,6 @@ function tambahKeCart(menuId) {
   if (!menu) return;
 
   const item = cart.find((c) => c.id === menuId);
-  const currentQty = item ? item.qty : 0;
-
-  if (currentQty + 1 > menu.stok) {
-    alert(`Stok ${menu.nama} tidak cukup!`);
-    return;
-  }
-
   if (item) {
     item.qty++;
   } else {
@@ -265,32 +242,20 @@ function tambahKeCart(menuId) {
   }
 
   renderCart();
-  renderMenuKasir();
 }
 
 function ubahQtyCart(menuId, delta) {
   const idx = cart.findIndex((c) => c.id === menuId);
   if (idx === -1) return;
 
-  const menu = menus.find((m) => m.id === menuId);
-  if (!menu) {
-    cart.splice(idx, 1);
-    renderCart();
-    renderMenuKasir();
-    return;
-  }
-
   const newQty = cart[idx].qty + delta;
   if (newQty <= 0) {
     cart.splice(idx, 1);
-  } else if (newQty <= menu.stok) {
-    cart[idx].qty = newQty;
   } else {
-    alert(`Stok ${menu.nama} sisa ${menu.stok}.`);
+    cart[idx].qty = newQty;
   }
 
   renderCart();
-  renderMenuKasir();
 }
 
 function getCartTotal() {
@@ -342,11 +307,6 @@ function prosesTransaksi() {
     return;
   }
 
-  cart.forEach((item) => {
-    const menu = menus.find((m) => m.id === item.id);
-    if (menu) menu.stok = Math.max(0, menu.stok - item.qty);
-  });
-
   const now = new Date();
   const trx = {
     id: "NT" + now.getTime().toString().slice(-6),
@@ -370,7 +330,6 @@ function prosesTransaksi() {
   saveData();
   renderMenuKasir();
   renderCart();
-  renderStokTable();
   renderRekap();
   tampilkanStruk(trx);
 }
@@ -406,22 +365,13 @@ function tampilkanStruk(trx) {
   document.getElementById("modal-struk").classList.remove("hidden");
 }
 
-function renderStokTable() {
+function renderMenuTable() {
   const tbody = document.getElementById("stok-tbody");
   tbody.innerHTML = menus.map((m) => `
     <tr>
       <td><strong>${m.nama}</strong></td>
       <td>${m.kategori}</td>
       <td>${rupiah(m.harga)}</td>
-      <td><strong>${m.stok}</strong></td>
-      <td>
-        <div class="stok-adjust">
-          <button type="button" class="btn-small" onclick="ubahStok(${m.id}, -1)">-1</button>
-          <button type="button" class="btn-small" onclick="ubahStok(${m.id}, 1)">+1</button>
-          <button type="button" class="btn-small" onclick="ubahStok(${m.id}, 5)">+5</button>
-          <button type="button" class="btn-small" onclick="ubahStok(${m.id}, 10)">+10</button>
-        </div>
-      </td>
       <td>
         <button type="button" class="btn-small" onclick="editMenu(${m.id})">Edit</button>
         <button type="button" class="btn-small" onclick="hapusMenu(${m.id})">Hapus</button>
@@ -430,22 +380,12 @@ function renderStokTable() {
   `).join("");
 }
 
-function ubahStok(id, delta) {
-  const menu = menus.find((m) => m.id === id);
-  if (!menu) return;
-  menu.stok = Math.max(0, menu.stok + delta);
-  saveData();
-  renderStokTable();
-  renderMenuKasir();
-}
-
 function simpanMenu(e) {
   e.preventDefault();
   const id = document.getElementById("menu-id").value;
   const nama = document.getElementById("menu-nama").value.trim();
   const kategori = document.getElementById("menu-kategori").value;
   const harga = Math.max(0, Number(document.getElementById("menu-harga").value) || 0);
-  const stok = Math.max(0, Number(document.getElementById("menu-stok").value) || 0);
 
   if (id) {
     const m = menus.find((x) => x.id === Number(id));
@@ -453,15 +393,14 @@ function simpanMenu(e) {
       m.nama = nama;
       m.kategori = kategori;
       m.harga = harga;
-      m.stok = stok;
     }
   } else {
-    menus.push({ id: Date.now(), nama, kategori, harga, stok });
+    menus.push({ id: Date.now(), nama, kategori, harga });
   }
 
   saveData();
   resetFormMenu();
-  renderStokTable();
+  renderMenuTable();
   renderMenuKasir();
 }
 
@@ -473,7 +412,6 @@ function editMenu(id) {
   document.getElementById("menu-nama").value = m.nama;
   document.getElementById("menu-kategori").value = m.kategori;
   document.getElementById("menu-harga").value = m.harga;
-  document.getElementById("menu-stok").value = m.stok;
   document.getElementById("btn-batal-edit").classList.remove("hidden");
   document.getElementById("form-menu").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -490,7 +428,7 @@ function hapusMenu(id) {
   menus = menus.filter((m) => m.id !== id);
   cart = cart.filter((c) => c.id !== id);
   saveData();
-  renderStokTable();
+  renderMenuTable();
   renderMenuKasir();
   renderCart();
 }
@@ -672,7 +610,7 @@ function bindBackupRestoreEvents() {
 function exportBackupJSON() {
   const payload = {
     app: "Penyetan Penanggungan 2",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     menus,
     transactions,
@@ -698,7 +636,7 @@ function isValidBackupPayload(data) {
   if (!data.settings || typeof data.settings !== "object") return false;
 
   const menusOk = data.menus.every(
-    (m) => m && typeof m.nama === "string" && Number.isFinite(Number(m.harga)) && Number.isFinite(Number(m.stok))
+    (m) => m && typeof m.nama === "string" && Number.isFinite(Number(m.harga))
   );
   const trxOk = data.transactions.every(
     (t) => t && Array.isArray(t.items) && Number.isFinite(Number(t.total))
@@ -726,8 +664,7 @@ function importBackupJSON(file) {
         id: Number(m.id) || Date.now() + idx,
         nama: m.nama.trim(),
         kategori: m.kategori || "Lauk",
-        harga: Math.max(0, Number(m.harga)),
-        stok: Math.max(0, Number(m.stok))
+        harga: Math.max(0, Number(m.harga))
       }));
 
       transactions = parsed.transactions.map((t, idx) => ({
@@ -749,7 +686,7 @@ function importBackupJSON(file) {
       applySettingsUI();
       renderMenuKasir();
       renderCart();
-      renderStokTable();
+      renderMenuTable();
       renderRekap();
       alert("Backup berhasil dipulihkan!");
     } catch {

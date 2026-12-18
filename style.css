@@ -179,26 +179,6 @@ body {
   margin-bottom: 6px;
 }
 
-.stok-badge {
-  display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: #e8f5e9;
-  color: var(--success);
-}
-
-.stok-badge.menipis {
-  background: #fef3c7;
-  color: #b45309;
-}
-
-.stok-badge.habis {
-  background: #fee2e2;
-  color: var(--danger);
-}
-
 /* Keranjang */
 .cart-area {
   background: var(--card);
@@ -428,12 +408,6 @@ th, td {
 th {
   background: #faf8f5;
   font-weight: 700;
-}
-
-.stok-adjust {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
 }
 
 /* Rekapan */

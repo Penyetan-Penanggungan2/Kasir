@@ -612,3 +612,11 @@ th {
     width: 100%;
   }
 }
+@media (orientation: landscape) and (max-height: 700px) {
+  .cart-area {
+    top: 72px;
+  }
+  .cart-items {
+    max-height: 150px;
+  }
+}

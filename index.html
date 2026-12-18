@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penyetan Penanggungan 2</title>
+  <meta name="theme-color" content="#c2410c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header & Navigasi -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <h1 id="header-nama-warung">Penyetan Penanggungan 2</h1>
+      <p id="header-tanggal">-</p>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="kasir">Kasir</button>
+      <button class="tab-btn" data-tab="stok">Stok & Menu</button>
+      <button class="tab-btn" data-tab="rekap">Rekapan</button>
+      <button class="tab-btn" data-tab="pengaturan">Pengaturan</button>
+    </nav>
+  </header>
+
+  <main class="container no-print">
+
+    <!-- ================= TAB 1: KASIR ================= -->
+    <section id="tab-kasir" class="tab-content active">
+      <div class="kasir-layout">
+        <!-- Kiri: Daftar Menu -->
+        <div class="menu-area">
+          <div class="filter-bar" id="kategori-filter">
+            <button class="filter-btn active" data-kat="Semua">Semua</button>
+            <button class="filter-btn" data-kat="Lauk">Lauk</button>
+            <button class="filter-btn" data-kat="Paket">Paket</button>
+            <button class="filter-btn" data-kat="Minuman">Minuman</button>
+            <button class="filter-btn" data-kat="Tambahan">Tambahan</button>
+          </div>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+
+        <!-- Kanan: Keranjang & Pembayaran -->
+        <aside class="cart-area">
+          <h2>Pesanan Saat Ini</h2>
+
+          <!-- Pilihan Jenis Pesanan -->
+          <div class="tipe-pesanan-box">
+            <label>Jenis Pesanan:</label>
+            <div class="tipe-grid" id="tipe-pesanan-group">
+              <button type="button" class="tipe-btn active" data-tipe="Makan di Tempat">Makan di Tempat</button>
+              <button type="button" class="tipe-btn" data-tipe="Bungkus">Bungkus</button>
+              <button type="button" class="tipe-btn" data-tipe="Pesanan">Pesanan</button>
+              <button type="button" class="tipe-btn" data-tipe="GoFood">GoFood</button>
+              <button type="button" class="tipe-btn" data-tipe="GrabFood">GrabFood</button>
+            </div>
+          </div>
+
+          <div id="cart-items" class="cart-items">
+            <p class="empty-text">Belum ada pesanan. Pencet menu di sebelah kiri.</p>
+          </div>
+
+          <div class="cart-footer">
+            <div class="catatan-box">
+              <label for="input-catatan">Catatan (Sambal/Pedas):</label>
+              <input type="text" id="input-catatan" placeholder="Contoh: Pedas sedang, pisah sambal" />
+            </div>
+
+            <div class="total-row">
+              <span>Total Bayar</span>
+              <strong id="cart-total">Rp 0</strong>
+            </div>
+
+            <div class="bayar-box">
+              <label for="input-bayar">Uang Diterima (Rp)</label>
+              <input type="number" id="input-bayar" placeholder="0" min="0" />
+              <div class="quick-cash">
+                <button type="button" class="cash-btn" data-action="pas">Uang Pas</button>
+                <button type="button" class="cash-btn" data-val="20000">20rb</button>
+                <button type="button" class="cash-btn" data-val="50000">50rb</button>
+                <button type="button" class="cash-btn" data-val="100000">100rb</button>
+              </div>
+            </div>
+
+            <div class="kembalian-row">
+              <span>Kembalian</span>
+              <strong id="cart-kembalian">Rp 0</strong>
+            </div>
+
+            <div class="cart-actions">
+              <button type="button" id="btn-kosongkan" class="btn-secondary">Kosongkan</button>
+              <button type="button" id="btn-bayar" class="btn-primary">BAYAR & STRUK</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: STOK & MENU ================= -->
+    <section id="tab-stok" class="tab-content">
+      <div class="card form-card">
+        <h2 id="form-menu-title">Tambah Menu Baru</h2>
+        <form id="form-menu" class="menu-form">
+          <input type="hidden" id="menu-id" />
+          <div class="form-grid">
+            <div>
+              <label for="menu-nama">Nama Menu</label>
+              <input type="text" id="menu-nama" placeholder="Misal: Ayam Geprek" required />
+            </div>
+            <div>
+              <label for="menu-kategori">Kategori</label>
+              <select id="menu-kategori">
+                <option value="Lauk">Lauk</option>
+                <option value="Paket">Paket</option>
+                <option value="Minuman">Minuman</option>
+                <option value="Tambahan">Tambahan</option>
+              </select>
+            </div>
+            <div>
+              <label for="menu-harga">Harga (Rp)</label>
+              <input type="number" id="menu-harga" min="0" placeholder="15000" required />
+            </div>
+            <div>
+              <label for="menu-stok">Stok Awal</label>
+              <input type="number" id="menu-stok" min="0" placeholder="20" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Simpan Menu</button>
+            <button type="button" id="btn-batal-edit" class="btn-secondary hidden">Batal Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Stok Real-Time</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Stok Sisa</th>
+                <th>Ubah Stok Cepat</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="stok-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: REKAPAN ================= -->
+    <section id="tab-rekap" class="tab-content">
+      <div class="rekap-toolbar card">
+        <div class="rekap-mode">
+          <button class="mode-btn active" data-mode="harian">Rekap Harian</button>
+          <button class="mode-btn" data-mode="bulanan">Rekap Bulanan</button>
+        </div>
+        <div class="rekap-picker">
+          <input type="date" id="rekap-tanggal" />
+          <input type="month" id="rekap-bulan" class="hidden" />
+          <button type="button" id="btn-export-excel" class="btn-secondary">Export Excel</button>
+          <button type="button" id="btn-salin-wa" class="btn-primary">Salin WA</button>
+        </div>
+      </div>
+
+      <!-- Ringkasan Utama -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span>Total Pendapatan (Semua)</span>
+          <strong id="kpi-omzet">Rp 0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Jumlah Transaksi</span>
+          <strong id="kpi-transaksi">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Total Porsi / Item</span>
+          <strong id="kpi-item">0</strong>
+        </div>
+      </div>
+
+      <!-- Pemisahan Omzet per Channel -->
+      <div class="channel-grid">
+        <div class="channel-card">
+          <span>Offline (Dine-in & Bungkus)</span>
+          <strong id="ch-offline">Rp 0</strong>
+          <small id="ch-offline-trx">0 transaksi</small>
+        </div>
+        <div class="channel-card">
+          <span>Pesanan</span>
+          <strong id="ch-pesanan">Rp 0</strong>
+          <small id="ch-pesanan-trx">0 transaksi</small>
+        </div>
+        <div class="channel-card gofood">
+          <span>GoFood</span>
+          <strong id="ch-gofood">Rp 0</strong>
+          <small id="ch-gofood-trx">0 transaksi</small>
+        </div>
+        <div class="channel-card grabfood">
+          <span>GrabFood</span>
+          <strong id="ch-grabfood">Rp 0</strong>
+          <small id="ch-grabfood-trx">0 transaksi</small>
+        </div>
+      </div>
+
+      <!-- Filter Channel untuk Tabel di Bawah -->
+      <div class="filter-bar" id="rekap-channel-filter">
+        <button class="filter-btn active" data-ch="Semua">Semua Channel</button>
+        <button class="filter-btn" data-ch="Offline">Offline</button>
+        <button class="filter-btn" data-ch="Pesanan">Pesanan</button>
+        <button class="filter-btn" data-ch="GoFood">GoFood</button>
+        <button class="filter-btn" data-ch="GrabFood">GrabFood</button>
+      </div>
+
+      <div class="card">
+        <h2>Menu Terjual</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Menu</th>
+                <th>Jumlah Terjual</th>
+                <th>Total Rupiah</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-menu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Riwayat Transaksi</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>No. Nota</th>
+                <th>Jenis / Channel</th>
+                <th>Pesanan</th>
+                <th>Total</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-trx-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: PENGATURAN ================= -->
+    <section id="tab-pengaturan" class="tab-content">
+      <div class="card">
+        <h2>Pengaturan Struk & Warung</h2>
+        <form id="form-pengaturan" class="settings-form">
+          <div>
+            <label for="set-nama">Nama Warung</label>
+            <input type="text" id="set-nama" required />
+          </div>
+          <div>
+            <label for="set-alamat">Alamat / No. HP</label>
+            <input type="text" id="set-alamat" placeholder="Jl. Contoh No. 12 | WA: 0812..." />
+          </div>
+          <div>
+            <label for="set-footer">Pesan di Bawah Struk</label>
+            <input type="text" id="set-footer" placeholder="Terima kasih, monggo mampir lagi!" />
+          </div>
+          <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+        </form>
+      </div>
+
+      <div class="card danger-zone">
+        <h2>Reset Data</h2>
+        <p>Kalau mau mulai dari nol lagi (hapus semua riwayat transaksi & kembalikan menu contoh).</p>
+        <button type="button" id="btn-reset-data" class="btn-danger">Reset ke Data Contoh</button>
+      </div>
+
+      <div class="card">
+        <h2>Backup & Restore Data (JSON)</h2>
+        <p>Simpan salinan menu, riwayat transaksi, dan pengaturan ke file, atau pulihkan saat pindah HP/browser.</p>
+        <div class="form-actions">
+          <button type="button" id="btn-backup-json" class="btn-secondary">Download Backup JSON</button>
+          <button type="button" id="btn-restore-json" class="btn-primary">Restore dari JSON</button>
+          <input type="file" id="input-restore-json" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL PREVIEW STRUK ================= -->
+  <div id="modal-struk" class="modal hidden">
+    <div class="modal-box">
+      <div id="area-struk" class="struk-paper"></div>
+      <div class="modal-actions no-print">
+        <button type="button" id="btn-cetak-struk" class="btn-primary">Cetak Struk</button>
+        <button type="button" id="btn-tutup-modal" class="btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "name": "Kasir Penyetan Penanggungan 2",
+  "short_name": "Penyetan 2",
+  "description": "Aplikasi kasir offline & PWA untuk Penyetan Penanggungan 2",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f4f1",
+  "theme_color": "#c2410c",
+  "icons": [
+    {
+      "src": "logoPenyetan.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "logoPenyetan.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

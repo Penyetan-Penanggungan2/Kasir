@@ -24,7 +24,6 @@ body {
   line-height: 1.5;
 }
 
-/* Header */
 .topbar {
   background: var(--card);
   border-bottom: 1px solid var(--border);
@@ -71,7 +70,6 @@ body {
   border-color: var(--primary);
 }
 
-/* Layout Utama */
 .container {
   max-width: 1200px;
   margin: 0 auto;
@@ -99,7 +97,6 @@ body {
   margin-bottom: 14px;
 }
 
-/* Halaman Kasir */
 .kasir-layout {
   display: grid;
   grid-template-columns: 1fr 380px;
@@ -179,7 +176,6 @@ body {
   margin-bottom: 6px;
 }
 
-/* Keranjang */
 .cart-area {
   background: var(--card);
   border: 1px solid var(--border);
@@ -196,7 +192,6 @@ body {
   padding-bottom: 8px;
 }
 
-/* Jenis Pesanan */
 .tipe-pesanan-box {
   margin-bottom: 12px;
 }
@@ -339,7 +334,6 @@ select {
   margin-top: 12px;
 }
 
-/* Tombol */
 .btn-primary, .btn-secondary, .btn-danger, .btn-small {
   padding: 11px 16px;
   border: none;
@@ -374,9 +368,21 @@ select {
   border-radius: 6px;
   border: 1px solid var(--border);
   background: #fff;
+  cursor: pointer;
 }
 
-/* Form & Tabel */
+.btn-small-danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: var(--danger);
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -387,6 +393,7 @@ select {
 .form-actions {
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .table-wrap {
@@ -410,7 +417,6 @@ th {
   font-weight: 700;
 }
 
-/* Rekapan */
 .rekap-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -466,7 +472,6 @@ th {
   color: var(--primary);
 }
 
-/* Channel Grid */
 .channel-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -508,7 +513,6 @@ th {
   font-size: 0.8rem;
 }
 
-/* Pengaturan */
 .settings-form {
   display: grid;
   gap: 12px;
@@ -521,7 +525,6 @@ th {
   margin-bottom: 12px;
 }
 
-/* Modal & Struk */
 .modal {
   position: fixed;
   inset: 0;
@@ -577,7 +580,6 @@ th {
   display: none !important;
 }
 
-/* Responsive HP */
 @media (max-width: 860px) {
   .kasir-layout {
     grid-template-columns: 1fr;
@@ -587,7 +589,6 @@ th {
   }
 }
 
-/* Mode Cetak Printer Thermal */
 @media print {
   body {
     background: #fff;
@@ -601,7 +602,7 @@ th {
     padding: 0;
   }
   .modal-box {
-    max-width: 80mm;
+    max-width: 58mm;
     padding: 0;
     box-shadow: none;
   }
@@ -612,6 +613,7 @@ th {
     width: 100%;
   }
 }
+
 @media (orientation: landscape) and (max-height: 700px) {
   .cart-area {
     top: 72px;

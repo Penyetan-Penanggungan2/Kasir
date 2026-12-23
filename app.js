@@ -5,7 +5,6 @@ const KEY_SETTINGS = "penyetan_settings_v1";
 
 const ALLOWED_CHANNELS = ["Offline", "Pesanan", "GoFood", "GrabFood"];
 
-// Menu contoh awal
 const DEFAULT_MENU = [
   { id: 1, nama: "Ayam Penyet", kategori: "Lauk", harga: 15000 },
   { id: 2, nama: "Lele Penyet", kategori: "Lauk", harga: 13000 },
@@ -32,7 +31,6 @@ function safeParse(key, fallback) {
   }
 }
 
-// State aplikasi
 let menus = Array.isArray(safeParse(KEY_MENU, null))
   ? safeParse(KEY_MENU, DEFAULT_MENU).map(({ stok, ...rest }) => rest)
   : DEFAULT_MENU.map((m) => ({ ...m }));
@@ -151,9 +149,15 @@ function bindEvents() {
   document.getElementById("btn-batal-edit").addEventListener("click", resetFormMenu);
 
   document.getElementById("rekap-trx-tbody").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-trx-id]");
-    if (!btn) return;
-    cetakUlang(btn.dataset.trxId);
+    const delBtn = e.target.closest("[data-delete-trx-id]");
+    if (delBtn) {
+      hapusSatuTransaksi(delBtn.dataset.deleteTrxId);
+      return;
+    }
+    const printBtn = e.target.closest("[data-trx-id]");
+    if (printBtn) {
+      cetakUlang(printBtn.dataset.trxId);
+    }
   });
 
   document.querySelectorAll(".mode-btn").forEach((btn) => {
@@ -196,6 +200,7 @@ function bindEvents() {
       menus = DEFAULT_MENU.map((m) => ({ ...m }));
       transactions = [];
       cart = [];
+      lastPrintedTrx = null;
       saveData();
       renderMenuKasir();
       renderCart();
@@ -204,7 +209,7 @@ function bindEvents() {
       alert("Data sudah di-reset.");
     }
   });
-  
+
   document.getElementById("btn-hapus-transaksi").addEventListener("click", hapusSemuaTransaksi);
 
   document.getElementById("btn-tutup-modal").addEventListener("click", () => {
@@ -376,7 +381,6 @@ function tampilkanStruk(trx) {
   document.getElementById("modal-struk").classList.remove("hidden");
 }
 
-// Cetak Thermal
 function padLine(left, right, width = 32) {
   const l = String(left || "");
   const r = String(right || "");
@@ -389,7 +393,7 @@ function padLine(left, right, width = 32) {
 function buildRawBTReceipt(trx) {
   const sep = "-".repeat(32);
   const lines = [
-    settings.nawaWarung,
+    settings.namaWarung,
     settings.alamat,
     sep,
     padLine(`Nota:${trx.id}`, trx.tanggal),
@@ -427,8 +431,10 @@ function renderMenuTable() {
       <td>${m.kategori}</td>
       <td>${rupiah(m.harga)}</td>
       <td>
-        <button type="button" class="btn-small" onclick="editMenu(${m.id})">Edit</button>
-        <button type="button" class="btn-small" onclick="hapusMenu(${m.id})">Hapus</button>
+        <div class="row-actions">
+          <button type="button" class="btn-small" onclick="editMenu(${m.id})">Edit</button>
+          <button type="button" class="btn-small btn-small-danger" onclick="hapusMenu(${m.id})">Hapus</button>
+        </div>
       </td>
     </tr>
   `).join("");
@@ -562,14 +568,34 @@ function renderRekap() {
           <td>${t.tipe || "Makan di Tempat"}</td>
           <td>${(t.items || []).map((i) => `${i.nama} (${i.qty})`).join(", ")}</td>
           <td><strong>${rupiah(t.total)}</strong></td>
-          <td><button type="button" class="btn-small" data-trx-id="${t.id}">Struk</button></td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-small" data-trx-id="${t.id}">Struk</button>
+              <button type="button" class="btn-small btn-small-danger" data-delete-trx-id="${t.id}">Hapus</button>
+            </div>
+          </td>
         </tr>
       `).join("");
+}
+
+function hapusSatuTransaksi(id) {
+  const trx = transactions.find((t) => t.id === id);
+  if (!trx) return;
+  if (!confirm(`Hapus transaksi ${trx.id} (${rupiah(trx.total)}) dari rekapan?`)) return;
+
+  transactions = transactions.filter((t) => t.id !== id);
+  if (lastPrintedTrx && lastPrintedTrx.id === id) {
+    lastPrintedTrx = null;
+    document.getElementById("modal-struk").classList.add("hidden");
+  }
+  localStorage.setItem(KEY_TRX, JSON.stringify(transactions));
+  renderRekap();
 }
 
 function hapusSemuaTransaksi() {
   if (!confirm("Hapus semua riwayat transaksi? Daftar menu dan harga tetap aman.")) return;
   transactions = [];
+  lastPrintedTrx = null;
   localStorage.setItem(KEY_TRX, JSON.stringify(transactions));
   renderRekap();
   alert("Riwayat transaksi sudah dihapus.");
@@ -743,6 +769,7 @@ function importBackupJSON(file) {
         footer: parsed.settings.footer || DEFAULT_SETTINGS.footer
       };
       cart = [];
+      lastPrintedTrx = null;
 
       saveData();
       applySettingsUI();

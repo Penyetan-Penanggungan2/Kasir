@@ -390,23 +390,59 @@ function padLine(left, right, width = 32) {
   return trimmedLeft + " ".repeat(space) + r;
 }
 
+function wrapText(text, maxLen =30) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return[];
+  const lines = [];
+  let current = "";
+  for (const w of words) {
+    const next = current ? `${current} ${w}` : w;
+    if (next.length <= maxLen) {
+      current = next;
+    } else {
+      if (current) lines.push(current);
+      current = w.length > maxLen ? w.slice(0, maxLen) : w;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function padLine(left, right, width = 28) {
+  const l = String(left || "");
+  const r = String(right || "");
+  const maxLeft = Math.max(1, width - r.length - 1);
+  const trimmedLeft = l.length > maxLeft ? l.slice(0, maxLeft) : l;
+  const space = Math.max(1, width - trimmedLeft.length - r.length);
+  return trimmedLeft + " ".repeat(space) + r;
+}
+
 function buildRawBTReceipt(trx) {
-  const sep = "-".repeat(32);
+  const sep = "-".repeat(28);
+  const itemLines = (trx.items || []).flatMap((i) => {
+    const label = `${i.nama} x${i.qty}`;
+    const nominal = rupiah(i.harga * i.qty);
+    if (label.length + nominal.length + 1 <= 28) {
+      return [padLine(label, nominal, 28)];
+    }
+    return [...wrapText(label, 28), padLine("", nominal, 28).trimStart()];
+  });
   const lines = [
-    settings.namaWarung,
-    settings.alamat,
+    ...wrapText(settings.namaWarung, 28),
+    ...wrapText(settings.alamat, 28),
     sep,
-    padLine(`Nota:${trx.id}`, trx.tanggal),
-    padLine(`Jam:${trx.waktu}`, trx.tipe || "Makan di Tempat"),
+    `Nota: ${trx.id}`,
+    `Tgl : ${trx.tanggal} ${trx.waktu}`
+    `Tipe: ${trx.tipe || "Makan di Tempat"}`,
     sep,
-    ...trx.items.map((i) => padLine(`${i.nama} x${i.qty}`, rupiah(i.harga * i.qty))),
-    ...(trx.catatan ? [sep, `Catatan: ${trx.catatan}`] : []),
+    ...itemLines,
+    ...(trx.catatan ? [sep, ...wrapText(`Catatan: ${trx.catatan}`, 28)] : []),
     sep,
-    padLine("TOTAL", rupiah(trx.total)),
-    padLine("Bayar", rupiah(trx.bayar)),
-    padLine("Kembali", rupiah(trx.kembali)),
+    `TOTAL   : ${rupiah(trx.total)}`,
+    `Bayar   : ${rupiah(trx.bayar)}`,
+    `Kembali : ${rupiah(trx.kembali)}`,
     sep,
-    settings.footer,
+    ...wrapText(settings.footer, 28),
     "\n\n"
   ];
   return lines.join("\n");

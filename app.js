@@ -381,15 +381,6 @@ function tampilkanStruk(trx) {
   document.getElementById("modal-struk").classList.remove("hidden");
 }
 
-function padLine(left, right, width = 32) {
-  const l = String(left || "");
-  const r = String(right || "");
-  const maxLeft = Math.max(1, width - r.length - 1);
-  const trimmedLeft = l.length > maxLeft ? l.slice(0, maxLeft) : l;
-  const space = Math.max(1, width - trimmedLeft.length - r.length);
-  return trimmedLeft + " ".repeat(space) + r;
-}
-
 function wrapText(text, maxLen =30) {
   const words = String(text || "").trim().split(/\s+/).filter(Boolean);
   if (!words.length) return[];
@@ -432,7 +423,7 @@ function buildRawBTReceipt(trx) {
     ...wrapText(settings.alamat, 28),
     sep,
     `Nota: ${trx.id}`,
-    `Tgl : ${trx.tanggal} ${trx.waktu}`
+    `Tgl : ${trx.tanggal} ${trx.waktu}`,
     `Tipe: ${trx.tipe || "Makan di Tempat"}`,
     sep,
     ...itemLines,

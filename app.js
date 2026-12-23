@@ -412,15 +412,33 @@ function buildRawBTReceipt(trx) {
   return lines.join("\n");
 }
 
-function cetakThermalRawBT(trx) {
+async function cetakThermalRawBT(trx) {
   if (!trx) return;
+  const text = buildRawBTReceipt(trx);
   const isAndroid = /Android/i.test(navigator.userAgent);
+
   if (!isAndroid) {
     window.print();
     return;
   }
-  const text = buildRawBTReceipt(trx);
-  window.location.href = `rawbt:${encodeURIComponent(text)}`;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+  }
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `Struk ${trx.id}`,
+        text
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+
+  window.print();
 }
 
 function renderMenuTable() {

@@ -41,6 +41,7 @@ let transactions = Array.isArray(safeParse(KEY_TRX, null))
   : [];
 let settings = { ...DEFAULT_SETTINGS, ...(safeParse(KEY_SETTINGS, {}) || {}) };
 let cart = [];
+let lastPrintedTrx = null;
 let activeKategori = "Semua";
 let selectedTipe = "Makan di Tempat";
 let rekapMode = "harian";
@@ -209,7 +210,13 @@ function bindEvents() {
   document.getElementById("btn-tutup-modal").addEventListener("click", () => {
     document.getElementById("modal-struk").classList.add("hidden");
   });
-  document.getElementById("btn-cetak-struk").addEventListener("click", () => window.print());
+  document.getElementById("btn-cetak-struk").addEventListener("click", () => {
+    if (lastPrintedTrx) {
+      cetakThermalRawBT(lastPrintedTrx);
+    } else {
+      window.print();
+    }
+  });
 }
 
 function renderMenuKasir() {
@@ -334,9 +341,11 @@ function prosesTransaksi() {
   renderCart();
   renderRekap();
   tampilkanStruk(trx);
+  cetakThermalRawBT(trx);
 }
 
 function tampilkanStruk(trx) {
+  lastPrintedTrx = trx;
   const area = document.getElementById("area-struk");
   const rows = trx.items.map((i) => `
     <div class="struk-row">
@@ -365,6 +374,49 @@ function tampilkanStruk(trx) {
   `;
 
   document.getElementById("modal-struk").classList.remove("hidden");
+}
+
+// Cetak Thermal
+function padLine(left, right, width = 32) {
+  const l = String(left || "");
+  const r = String(right || "");
+  const maxLeft = Math.max(1, width - r.length - 1);
+  const trimmedLeft = l.length > maxLeft ? l.slice(0, maxLeft) : l;
+  const space = Math.max(1, width - trimmedLeft.length - r.length);
+  return trimmedLeft + " ".repeat(space) + r;
+}
+
+function buildRawBTReceipt(trx) {
+  const sep = "-".repeat(32);
+  const lines = [
+    settings.nawaWarung,
+    settings.alamat,
+    sep,
+    padLine(`Nota:${trx.id}`, trx.tanggal),
+    padLine(`Jam:${trx.waktu}`, trx.tipe || "Makan di Tempat"),
+    sep,
+    ...trx.items.map((i) => padLine(`${i.nama} x${i.qty}`, rupiah(i.harga * i.qty))),
+    ...(trx.catatan ? [sep, `Catatan: ${trx.catatan}`] : []),
+    sep,
+    padLine("TOTAL", rupiah(trx.total)),
+    padLine("Bayar", rupiah(trx.bayar)),
+    padLine("Kembali", rupiah(trx.kembali)),
+    sep,
+    settings.footer,
+    "\n\n"
+  ];
+  return lines.join("\n");
+}
+
+function cetakThermalRawBT(trx) {
+  if (!trx) return;
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (!isAndroid) {
+    window.print();
+    return;
+  }
+  const text = buildRawBTReceipt(trx);
+  window.location.href = `rawbt:${encodeURIComponent(text)}`;
 }
 
 function renderMenuTable() {

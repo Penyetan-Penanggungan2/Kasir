@@ -439,6 +439,30 @@ function buildRawBTReceipt(trx) {
   return lines.join("\n");
 }
 
+async function copyTextFallback(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 async function cetakThermalRawBT(trx) {
   if (!trx) return;
   const text = buildRawBTReceipt(trx);
@@ -449,9 +473,7 @@ async function cetakThermalRawBT(trx) {
     return;
   }
 
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(() => {});
-  }
+  const copied = await copyTextFallback(text);
 
   if (navigator.share) {
     try {
@@ -465,7 +487,11 @@ async function cetakThermalRawBT(trx) {
     }
   }
 
-  window.print();
+  alert(
+    copied
+      ? "Menu share tidak muncul. Teks struk sudah disalin—buka aplikasi printer lalu tempel (paste)."
+      : "Menu share tidak muncul. Silakan salin manual dari preview struk."
+  );
 }
 
 function renderMenuTable() {
